@@ -38,6 +38,8 @@ The files are not signed with a certificate, so Windows may warn before running 
 by hand. The checksum catches a damaged download; it does not prove who built the release.
 
 
+![Slide Browser window 2](docs/browser-about.png)
+
 ## Is it for you?
 
 **Good for** reading, documentation and everyday work sites. Try your own sites first, especially
