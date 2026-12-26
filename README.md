@@ -14,9 +14,29 @@ A minimalistic fast modern browser , built with C#(native aot) &amp; Avalonia(sk
 
 ![Slide Browser window](docs/screenshot.png)
 
-Slide is a small, quiet browser: tabs, an address bar and the page. It is a native app over
+Slide is a small, quiet browser: tabs, an address bar and the page.
+ It is a native app over
 [Blood Browser](https://github.com/context-dot-dev/blood-browser), a browser engine written in the
 Blood language, with no Chromium, WebView2 or Gecko inside. It runs on 64-bit Windows 11.
+
+## Install
+
+Windows 11, 64-bit. Paste this into PowerShell:
+
+```powershell
+irm https://github.com/igal-abachi-dev/Slide-Browser/releases/latest/download/install.ps1 | iex
+```
+
+It downloads the latest release, checks its SHA-256, unpacks it to `%LOCALAPPDATA%\Programs\Slide`
+and adds **Slide Browser** to the Start menu. No administrator rights and nothing else to install.
+
+- **Update:** close Slide and run the same line again.
+- **Remove:** Windows Settings, Installed apps, Slide Browser. Your profile (`%LOCALAPPDATA%\Slide`) stays.
+- **By hand:** download `Slide-win-x64.zip` from **Releases**, unpack it anywhere and run `slide.exe`.
+
+The files are not signed with a certificate, so Windows may warn before running a copy downloaded
+by hand. The checksum catches a damaged download; it does not prove who built the release.
+
 
 ## Is it for you?
 
@@ -101,24 +121,6 @@ Read these before you rely on Slide. They come from the engine.
 - **A suspended tab loses its back history** and anything the page held only in its scripts. Suspension
   can be turned off in Settings.
 
-## Install
-
-Windows 11, 64-bit. Paste this into PowerShell:
-
-```powershell
-irm https://github.com/igal-abachi-dev/Slide-Browser/releases/latest/download/install.ps1 | iex
-```
-
-It downloads the latest release, checks its SHA-256, unpacks it to `%LOCALAPPDATA%\Programs\Slide`
-and adds **Slide Browser** to the Start menu. No administrator rights and nothing else to install.
-
-- **Update:** close Slide and run the same line again.
-- **Remove:** Windows Settings, Installed apps, Slide Browser. Your profile (`%LOCALAPPDATA%\Slide`) stays.
-- **By hand:** download `Slide-win-x64.zip` from **Releases**, unpack it anywhere and run `slide.exe`.
-
-The files are not signed with a certificate, so Windows may warn before running a copy downloaded
-by hand. The checksum catches a damaged download; it does not prove who built the release.
-
 ## Keyboard shortcuts
 
 `slide.exe https://example.com https://news.ycombinator.com` opens those addresses, each in its own tab.
@@ -191,6 +193,28 @@ How these were taken, and more of them: [docs/perf.md](docs/perf.md).
 Slide starts the engine, talks to it over the Chrome DevTools Protocol, receives pictures of the
 page and draws them pixel for pixel with Avalonia and Skia. Each page has its own process. When
 Slide closes, the engine goes with it.
+
+
+## Architecture
+
+```
++------------------------- slide.exe (C#, .NET 10, Avalonia 12) -------------------------+
+|                                                                                        |
+|  UI thread               Reader task             Decode task          Render thread    |
+|  tabs, address bar  -->  WebSocket in/out   -->  base64 + PNG    -->  SKImage on GPU   |
+|  input events            JSON routing            into pooled bitmap                    |
+|                                                                                        |
++------------------------------------------+---------------------------------------------+
+                                           |  CDP over WebSocket
+                                           |  127.0.0.1, random port, random token
++------------------------------------------+---------------------------------------------+
+|  blood-browser (patched)   front process: targets, cookies, downloads                  |
+|                              |-- page process (tab 1)                                  |
+|                              |-- page process (tab 2)   one crash = one dead tab       |
++----------------------------------------------------------------------------------------+
+```
+
+Design notes are in [plan.md](plan.md)
 
 ## Engine fixes
 
