@@ -1,0 +1,59 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:Slide.Browser.UI"
+        xmlns:view="using:Slide.Browser.View"
+        x:Class="Slide.Browser.UI.MainWindow"
+        Title="Slide"
+        Icon="avares://slide/Assets/slide.ico"
+        Width="1200" Height="800" MinWidth="480" MinHeight="320"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="36">
+  <Grid RowDefinitions="36,40,Auto,*">
+    <ui:TabStrip Grid.Row="0" x:Name="Tabs" />
+    <ui:AddressBar Grid.Row="1" x:Name="Toolbar" />
+    <Rectangle Grid.Row="2" Height="1" Fill="{DynamicResource EdgeBrush}" />
+    <Border Grid.Row="1" Grid.RowSpan="2" x:Name="LoadLine" Classes="load" VerticalAlignment="Bottom"
+            IsHitTestVisible="False" />
+    <Panel Grid.Row="3" x:Name="ViewportHost" Background="{DynamicResource WindowBrush}">
+      <view:GraphicsProbe />
+      <view:Viewport x:Name="Page" AutomationProperties.Name="Web page" />
+      <view:PageScrollBar x:Name="Scroll" AutomationProperties.Name="Page scroll bar" />
+      <ui:NewSlide x:Name="Blank" />
+      <!-- From a new slide there is no old page to keep showing, so say what is coming. -->
+      <Border x:Name="Waiting" Background="{DynamicResource WindowBrush}" IsVisible="False">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16" Margin="24">
+          <Path Data="{StaticResource DropIcon}" Width="20" Height="26" Stretch="Uniform"
+                Fill="{DynamicResource LiveBrush}" HorizontalAlignment="Center" />
+          <TextBlock x:Name="WaitingText" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" MaxWidth="520" />
+        </StackPanel>
+      </Border>
+      <ui:PickerPopup x:Name="Picking" />
+      <ui:FindBar x:Name="Finder" />
+      <ui:PageQuestion x:Name="Question" />
+      <Border x:Name="LinkBox" Classes="link" IsVisible="False" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+        <TextBlock x:Name="LinkText" TextTrimming="CharacterEllipsis" />
+      </Border>
+      <!-- Says why there is no page: no engine yet, or a failed navigation. -->
+      <Border x:Name="Notice" Background="{DynamicResource WindowBrush}" IsVisible="False">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16" Margin="24">
+          <Path x:Name="NoticeGlyph" Data="{StaticResource CrackedSlideIcon}" Width="48" Height="32"
+                Stroke="{DynamicResource WarnBrush}" StrokeThickness="1.5" StrokeJoin="Round"
+                HorizontalAlignment="Center" />
+          <TextBlock x:Name="NoticeText" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" MaxWidth="520"
+                     TextAlignment="Center" HorizontalAlignment="Center" />
+          <Button x:Name="Retry" Classes="flat text" Content="Reload" AutomationProperties.Name="Reload" HorizontalAlignment="Center" IsVisible="False" />
+          <StackPanel x:Name="Unsecured" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" IsVisible="False">
+            <Button x:Name="Stay" Classes="flat text" Content="Cancel" AutomationProperties.Name="Cancel" />
+            <Button x:Name="Plain" Classes="flat text" Content="Continue without HTTPS" AutomationProperties.Name="Continue without HTTPS" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Panel>
+    <ui:HistoryView Grid.Row="3" x:Name="History" />
+    <ui:SourceView Grid.Row="3" x:Name="Source" />
+    <ui:DownloadsView Grid.Row="3" x:Name="Downloaded" />
+    <ui:SettingsView Grid.Row="3" x:Name="SettingsPage" />
+    <ui:About Grid.Row="1" Grid.RowSpan="3" x:Name="AboutCard" />
+  </Grid>
+</Window>

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/Slide/Slide.csproj" />
+  <Project Path="tests/Slide.Tests/Slide.Tests.csproj" />
+  <Project Path="tools/Slide.Bench/Slide.Bench.csproj" />
+</Solution>

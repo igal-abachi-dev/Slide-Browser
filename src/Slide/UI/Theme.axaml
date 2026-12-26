@@ -1,0 +1,252 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{DynamicResource WindowBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, $Default" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+
+  <Style Selector="Path.icon">
+    <Setter Property="Width" Value="12" />
+    <Setter Property="Height" Value="12" />
+    <Setter Property="Stroke" Value="{Binding $parent[Button].Foreground}" />
+    <Setter Property="StrokeThickness" Value="1.5" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="StrokeJoin" Value="Round" />
+  </Style>
+
+  <!-- Flat icon button. Its own crimson ring is the only focus mark. -->
+  <Style Selector="Button.flat">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    <Setter Property="Width" Value="30" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.flat:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+  </Style>
+  <Style Selector="Button.flat:disabled">
+    <Setter Property="Opacity" Value="0.35" />
+  </Style>
+  <Style Selector="Button.flat:focus-visible /template/ ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource LiveBrush}" />
+  </Style>
+
+  <!-- Window caption buttons -->
+  <Style Selector="Button.caption">
+    <Setter Property="Width" Value="46" />
+    <Setter Property="Height" Value="36" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+  <Style Selector="Button.caption.close:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#C42B1C" />
+  </Style>
+  <Style Selector="Button.caption.close:pointerover">
+    <Setter Property="Foreground" Value="#FFFFFF" />
+  </Style>
+
+  <!-- Tabs are glass slides lying on the bench; the drop marks the live one. -->
+  <Style Selector="Border.tab">
+    <Setter Property="Width" Value="200" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Margin" Value="2,0" />
+    <Setter Property="Padding" Value="10,0,3,0" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FaintEdgeBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.tab:pointerover">
+    <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+  </Style>
+  <Style Selector="Border.tab.active">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GlassRimBrush}" />
+  </Style>
+  <!-- Slides not on the stage recede: quieter title, close button only when reached for. -->
+  <Style Selector="Border.tab TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+  </Style>
+  <Style Selector="Border.tab.active TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+  </Style>
+  <Style Selector="Border.tab Button.close-tab">
+    <Setter Property="Width" Value="22" />
+    <Setter Property="Height" Value="22" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+  <Style Selector="Border.tab.active Button.close-tab, Border.tab:pointerover Button.close-tab, Border.tab Button.close-tab:focus-visible">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="Border.tab Path.drop">
+    <Setter Property="Fill" Value="{DynamicResource LiveBrush}" />
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="Border.tab.active Path.drop">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <!-- A suspended slide: only its drop fades, so its name stays as easy to read. -->
+  <Style Selector="Border.tab.suspended Path.drop">
+    <Setter Property="Opacity" Value="0.3" />
+  </Style>
+  <Style Selector="Border.tab.cracked Path.drop">
+    <Setter Property="Fill" Value="{DynamicResource WarnBrush}" />
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+
+  <!-- A slide that holds much memory: an amber line along its foot, faint and then plain. -->
+  <Style Selector="Border.tab Border.weight">
+    <Setter Property="Height" Value="2" />
+    <Setter Property="CornerRadius" Value="1" />
+    <Setter Property="Margin" Value="0,0,7,0" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="Background" Value="{DynamicResource WarnBrush}" />
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+  <Style Selector="Border.tab.heavy Border.weight">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+  <Style Selector="Border.tab.veryheavy Border.weight">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+
+  <!-- The address field: one border, which turns crimson while typing. -->
+  <Style Selector="Border.field">
+    <Setter Property="Height" Value="30" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource WindowBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource EdgeBrush}" />
+  </Style>
+  <Style Selector="Border.field:focus-within">
+    <Setter Property="BorderBrush" Value="{DynamicResource LiveBrush}" />
+  </Style>
+  <Style Selector="TextBox.address">
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}" />
+    <Setter Property="PlaceholderForeground" Value="{DynamicResource MutedBrush}" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="TextBox.address /template/ Border#border">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <!-- The stock theme halves the hint, which leaves it under 4.5:1. -->
+  <Style Selector="TextBox.address /template/ TextBlock#placeholder">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <!-- At rest the text is drawn by the line above it, which emphasizes the host. -->
+  <Style Selector="TextBox.address.resting">
+    <Setter Property="Foreground" Value="Transparent" />
+  </Style>
+  <Style Selector="TextBlock.location">
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+  </Style>
+  <Style Selector="TextBlock.location Run.host">
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+  </Style>
+
+  <Style Selector="Border.pill">
+    <Setter Property="Background" Value="{DynamicResource WarnFillBrush}" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="8,2" />
+    <Setter Property="Margin" Value="4,0,0,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.pill">
+    <Setter Property="Background" Value="{DynamicResource WarnFillBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="8,1" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+  </Style>
+  <Style Selector="Button.pill:focus-visible /template/ ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource LiveBrush}" />
+  </Style>
+  <Style Selector="Button.pill TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Border.pill TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- The loading line lies over the seam under the toolbar. -->
+  <Style Selector="Border.load">
+    <Setter Property="Height" Value="2" />
+    <Setter Property="Background" Value="{DynamicResource LiveBrush}" />
+    <Setter Property="RenderTransformOrigin" Value="0%,50%" />
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="Border.load.on">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <Style Selector="Border.popup">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource EdgeBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="4" />
+  </Style>
+  <!-- The menu and the About card share the popup's glass. -->
+  <Style Selector="MenuFlyoutPresenter">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource EdgeBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="4" />
+  </Style>
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GlassRimBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="MaxWidth" Value="420" />
+    <Setter Property="Margin" Value="16" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.about">
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="TextAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.muted">
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="Border.signature">
+    <Setter Property="Background" Value="{DynamicResource WindowBrush}" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="10,3" />
+    <Setter Property="Margin" Value="0,12,0,0" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.flat.wide">
+    <Setter Property="Width" Value="96" />
+    <Setter Property="BorderBrush" Value="{DynamicResource EdgeBrush}" />
+  </Style>
+  <Style Selector="Button.flat.dismiss:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LiveWashBrush}" />
+  </Style>
+</Styles>

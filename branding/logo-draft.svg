@@ -1,0 +1,51 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://w3.org">
+  <defs>
+    <!-- Back & Mid Frosted Glass -->
+    <linearGradient id="backSlide" x1="80" y1="64" x2="320" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#333B48" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#191D24" stop-opacity="0.75"/>
+    </linearGradient>
+
+    <linearGradient id="midSlide" x1="120" y1="84" x2="360" y2="440" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B4454" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#1E232C" stop-opacity="0.88"/>
+    </linearGradient>
+
+    <!-- Foreground Active Slide -->
+    <linearGradient id="frontSlide" x1="168" y1="104" x2="416" y2="464" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2B323E" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#14171D" stop-opacity="0.98"/>
+    </linearGradient>
+
+    <!-- Beveled Glass Edge -->
+    <linearGradient id="glassEdge" x1="168" y1="104" x2="416" y2="464" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.48"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.30"/>
+    </linearGradient>
+
+    <!-- Arterial Crimson Specimen -->
+    <radialGradient id="crimsonDot" cx="0.4" cy="0.35" r="0.65">
+      <stop offset="0%" stop-color="#F01E3C"/>
+      <stop offset="65%" stop-color="#B80D25"/>
+      <stop offset="100%" stop-color="#700414"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Back Slide (Tab 3) -->
+  <rect x="88" y="56" width="232" height="360" rx="30" fill="url(#backSlide)" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="4"/>
+
+  <!-- Middle Slide (Tab 2) -->
+  <rect x="136" y="84" width="232" height="360" rx="30" fill="url(#midSlide)" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="4"/>
+
+  <!-- Foreground Active Slide (Tab 1) -->
+  <rect x="184" y="112" width="232" height="360" rx="30" fill="url(#frontSlide)" stroke="url(#glassEdge)" stroke-width="5"/>
+
+  <!-- Subtle Frosted Top Tab Strip on Front Slide -->
+  <path d="M187 142C187 127.088 199.088 115 214 115H386C400.912 115 413 127.088 413 142V172H187V142Z" fill="#FFFFFF" fill-opacity="0.06"/>
+  <line x1="187" y1="172" x2="413" y2="172" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="2"/>
+
+  <!-- Active Blood Specimen on Front Slide -->
+  <circle cx="300" cy="304" r="54" fill="url(#crimsonDot)"/>
+  <ellipse cx="283" cy="286" rx="13" ry="8" transform="rotate(-35 283 286)" fill="#FFFFFF" fill-opacity="0.24"/>
+</svg>

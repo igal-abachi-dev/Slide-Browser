@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Slide.Browser.UI"
+             x:Class="Slide.Browser.UI.DownloadsView"
+             IsVisible="False">
+  <Panel Background="{DynamicResource WindowBrush}">
+    <DockPanel MaxWidth="760" Margin="24,16">
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+        <Button DockPanel.Dock="Right" Classes="flat" x:Name="CloseButton" AutomationProperties.Name="Close downloads"
+                ToolTip.Tip="Close (Esc)">
+          <Path Classes="icon" Data="{StaticResource CloseIcon}" />
+        </Button>
+        <TextBlock Text="Downloads" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+      </DockPanel>
+      <Panel>
+        <TextBlock x:Name="Empty" Classes="muted" Text="Nothing downloaded yet." HorizontalAlignment="Center" Margin="0,32" />
+        <ListBox x:Name="Entries" Background="Transparent" AutomationProperties.Name="Downloads">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="ui:DownloadRow">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                  <Button Classes="flat text" Content="Keep" Tag="keep" IsVisible="{Binding Waiting}" />
+                  <Button Classes="flat text" Content="Discard" Tag="discard" IsVisible="{Binding Waiting}" />
+                  <Button Classes="flat text" Content="Cancel" Tag="cancel" IsVisible="{Binding Running}" />
+                  <Button Classes="flat text" Content="Show in folder" Tag="show" IsVisible="{Binding Done}" />
+                  <Button Classes="flat delete" Tag="remove" IsVisible="{Binding Over}"
+                          AutomationProperties.Name="Remove from list" ToolTip.Tip="Remove from list (the file stays)">
+                    <Path Classes="icon" Data="{StaticResource CloseIcon}" />
+                  </Button>
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="muted" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </DockPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Panel>
+    </DockPanel>
+  </Panel>
+</UserControl>

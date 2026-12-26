@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Slide.Browser.UI"
+             x:Class="Slide.Browser.UI.Suggestions">
+  <Popup x:Name="List" Placement="BottomEdgeAlignedLeft" PlacementConstraintAdjustment="SlideX">
+    <Border Classes="popup">
+      <ListBox x:Name="Matches" Classes="matches" Focusable="False" Background="Transparent">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="ui:Suggestion">
+            <DockPanel>
+              <Path Classes="glyph" DockPanel.Dock="Left" Data="{StaticResource SearchIcon}" IsVisible="{Binding IsSearch}" />
+              <Path Classes="star on" DockPanel.Dock="Right" Data="{StaticResource StarIcon}" IsVisible="{Binding Bookmarked}" />
+              <TextBlock DockPanel.Dock="Left" Text="{Binding Title}" MaxWidth="320" Margin="0,0,10,0"
+                         TextTrimming="CharacterEllipsis" />
+              <TextBlock Classes="muted" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            </DockPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+  </Popup>
+</UserControl>

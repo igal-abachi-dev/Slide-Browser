@@ -1,0 +1,21 @@
+<!-- A clean slide waiting for a specimen: the logo, held back so it reads as ground, not a button. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Slide.Browser.UI.NewSlide"
+             x:Name="Self"
+             IsHitTestVisible="False">
+  <Border Background="{DynamicResource WindowBrush}">
+    <!-- The words take their room first; the art has what is left, up to its full height. -->
+    <DockPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16">
+      <TextBlock DockPanel.Dock="Bottom" Text="Powered by Blood" FontSize="11" LetterSpacing="1" Margin="0,6,0,0"
+                 HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}" />
+      <!-- Said once, before the first page: what this is, and what it is not for. -->
+      <TextBlock DockPanel.Dock="Bottom" x:Name="Welcome" IsVisible="False" MaxWidth="470" Margin="0,18,0,0"
+                 TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}"
+                 Text="A small browser for everyday web pages, on its own engine. That engine has not had a security audit: keep banking and other sensitive accounts in an established browser, and expect some heavy web apps to be slow or not to work." />
+      <TextBlock DockPanel.Dock="Bottom" Text="New slide" FontSize="15" Margin="0,14,0,0" HorizontalAlignment="Center" />
+      <Image x:Name="Logo" Source="avares://slide/Assets/logo.png" MaxHeight="220" Opacity="0.7"
+             RenderOptions.BitmapInterpolationMode="HighQuality" />
+    </DockPanel>
+  </Border>
+</UserControl>

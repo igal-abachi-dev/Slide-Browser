@@ -1,0 +1,27 @@
+<!-- About: a glass slide held up to the light, over a dimmed bench. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Slide.Browser.UI.About"
+             IsVisible="False"
+             AutomationProperties.Name="About Slide Browser">
+  <Border x:Name="Scrim" Background="#99000000">
+    <Border x:Name="Card" Classes="card">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,22">
+          <Image Source="avares://slide/Assets/logo.png" Height="96" Margin="0,0,0,8"
+                 RenderOptions.BitmapInterpolationMode="HighQuality" />
+          <TextBlock Text="Slide Browser" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" />
+          <TextBlock Classes="about" Margin="0,10,0,0"
+                     Text="A minimalist, native browser for work,&#10;built with C# and Avalonia." />
+          <TextBlock Classes="about" Text="Powered by Blood." FontStyle="Italic" Margin="0,2,0,0" />
+          <Border Classes="signature">
+            <TextBlock Text="made by the d@rk p@ss3ng3r" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12" />
+          </Border>
+          <TextBlock Classes="about muted" Margin="0,12,0,0"
+                     Text="Tonight's the night (renderer engine)—clean glass-slide tabs, zero Chromium/WebView2 edge bloat, and no trace left behind. ;)" />
+          <Button Classes="flat wide dismiss" x:Name="Done" Content="Close" HorizontalAlignment="Center" Margin="0,18,0,0" />
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Border>
+</UserControl>

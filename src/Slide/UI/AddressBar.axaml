@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Slide.Browser.UI"
+             x:Class="Slide.Browser.UI.AddressBar">
+  <Border Background="{DynamicResource SurfaceBrush}" Padding="6,0">
+    <DockPanel>
+      <ui:Suggestions x:Name="Matches" DockPanel.Dock="Bottom" />
+      <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0">
+        <Button Classes="flat" x:Name="Back" AutomationProperties.Name="Back" ToolTip.Tip="Back (Alt+Left)">
+          <Path Classes="icon" Data="{StaticResource BackIcon}" />
+        </Button>
+        <Button Classes="flat" x:Name="Forward" AutomationProperties.Name="Forward" ToolTip.Tip="Forward (Alt+Right)">
+          <Path Classes="icon" Data="{StaticResource ForwardIcon}" />
+        </Button>
+        <Button Classes="flat" x:Name="Reload" AutomationProperties.Name="Reload" ToolTip.Tip="Reload (Ctrl+R)">
+          <Path Classes="icon" x:Name="ReloadIcon" Data="{StaticResource ReloadIcon}" />
+        </Button>
+      </StackPanel>
+      <Button DockPanel.Dock="Right" Classes="flat" x:Name="Menu" Margin="6,0,0,0" AutomationProperties.Name="Menu" ToolTip.Tip="Menu">
+        <Button.Flyout>
+          <MenuFlyout Placement="BottomEdgeAlignedRight">
+            <MenuItem Header="New slide" InputGesture="Ctrl+T" Tag="new" Click="OnMenu" />
+            <MenuItem Header="Reopen closed slide" InputGesture="Ctrl+Shift+T" Tag="reopen" Click="OnMenu" />
+            <Separator />
+            <MenuItem Header="History" InputGesture="Ctrl+H" Tag="history" Click="OnMenu" />
+            <MenuItem Header="Bookmarks" InputGesture="Ctrl+Shift+O" Tag="bookmarks" Click="OnMenu" />
+            <MenuItem Header="Downloads" InputGesture="Ctrl+J" Tag="downloads" Click="OnMenu" />
+            <Separator />
+            <MenuItem x:Name="ZoomItem" Header="Zoom (100%)">
+              <MenuItem Header="Zoom in" InputGesture="Ctrl+OemPlus" Tag="zoom-in" Click="OnMenu" StaysOpenOnClick="True" />
+              <MenuItem Header="Zoom out" InputGesture="Ctrl+OemMinus" Tag="zoom-out" Click="OnMenu" StaysOpenOnClick="True" />
+              <MenuItem Header="Actual size" InputGesture="Ctrl+D0" Tag="zoom-reset" Click="OnMenu" />
+            </MenuItem>
+            <MenuItem Header="Find in page" InputGesture="Ctrl+F" Tag="find" Click="OnMenu" />
+            <MenuItem Header="Save as PDF…" InputGesture="Ctrl+P" Tag="pdf" Click="OnMenu" />
+            <MenuItem Header="View source" InputGesture="Ctrl+U" Tag="source" Click="OnMenu" />
+            <Separator />
+            <MenuItem Header="Settings" InputGesture="Ctrl+OemComma" Tag="settings" Click="OnMenu" />
+            <MenuItem Header="About Slide Browser" Tag="about" Click="OnMenu" />
+          </MenuFlyout>
+        </Button.Flyout>
+        <Path Classes="icon" Data="{StaticResource MenuIcon}" />
+      </Button>
+      <Border Classes="field" x:Name="Field" VerticalAlignment="Center">
+        <DockPanel>
+          <Button Classes="flat small" DockPanel.Dock="Left" x:Name="Site" IsVisible="False" Margin="2,0,0,0"
+                  AutomationProperties.Name="Site information" ToolTip.Tip="Site information">
+            <Path Classes="icon" Data="{StaticResource SiteIcon}" />
+          </Button>
+          <Border Classes="pill" DockPanel.Dock="Left" x:Name="NotSecure" IsVisible="False"
+                  ToolTip.Tip="This page was not sent over an encrypted connection">
+            <TextBlock Text="Not secure" />
+          </Border>
+          <Button Classes="flat small" DockPanel.Dock="Right" x:Name="Star" IsVisible="False" Margin="0,0,2,0"
+                  AutomationProperties.Name="Bookmark this page" ToolTip.Tip="Bookmark this page (Ctrl+D)">
+            <Path Classes="star" x:Name="StarGlyph" Data="{StaticResource StarIcon}" />
+          </Button>
+          <Button Classes="flat text" DockPanel.Dock="Right" x:Name="Transfers" IsVisible="False" Margin="0,0,4,0"
+                  ToolTip.Tip="Downloads (Ctrl+J)" AutomationProperties.Name="Downloads" />
+          <Button Classes="flat text" DockPanel.Dock="Right" x:Name="Restore" IsVisible="False" Margin="0,0,4,0"
+                  Content="Restore typing" ToolTip.Tip="Put back what you typed before the page stopped"
+                  AutomationProperties.Name="Restore typing" />
+          <Button Classes="pill" DockPanel.Dock="Right" x:Name="Blocked" IsVisible="False" Margin="0,0,4,0"
+                  AutomationProperties.Name="Popup blocked: open it">
+            <TextBlock Text="Popup blocked" />
+          </Button>
+          <Panel>
+            <TextBox Classes="address" x:Name="Address" VerticalAlignment="Center"
+                     PlaceholderText="Search or enter address" AutomationProperties.Name="Address and search" />
+            <TextBlock Classes="location" x:Name="Location" Margin="12,0" VerticalAlignment="Center"
+                       IsHitTestVisible="False" TextTrimming="CharacterEllipsis" IsVisible="False" />
+          </Panel>
+        </DockPanel>
+      </Border>
+    </DockPanel>
+  </Border>
+</UserControl>

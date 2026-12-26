@@ -1,0 +1,218 @@
+/// The few places where page processes differ between Windows and POSIX: the channel to the front
+/// process, and how a child is started, stopped and reaped. Windows has no socket pair that a child
+/// inherits, so there a page process connects back to the front over loopback and proves who it is.
+namespace app
+
+/// The descriptor a page process talks to the front on. On POSIX it is its standard input. On
+/// Windows it is the first descriptor std hands out: the page process connects before it opens
+/// anything else, and checks that it got this one.
+priv const PAGE_FD: i32 = if std.os.target() is .Windows { 3 } else { 0 }
+
+/// Carries `port:secret` to a Windows page process.
+priv const WIRE_ENV: str = "BLOOD_BROWSER_PAGE_WIRE"
+
+/// How long a new Windows page process has to connect.
+priv const WIRE_WAIT_NS: u64 = 10_000_000_000
+
+priv const LOOPBACK: u32 = 0x7F00_0001
+
+/// Winsock has no per-call "don't wait", so on Windows the front's sockets are non-blocking and
+/// `flags` means nothing to it. A page process blocks, and uses `page_recv_now` when it must not.
+priv fn fd_recv(fd: i32, mut into: [u8], flags: i32) -> i64 needs { Sys, std.os.Libc } fails { std.os.Errno } {
+    if std.os.target() is .Windows { return win_recv(fd, mut into)? }
+    Sys.recv(fd, mut into, flags)?
+}
+
+priv fn fd_read(fd: i32, mut into: [u8]) -> i64 needs { Sys, std.os.Libc } fails { std.os.Errno } {
+    if std.os.target() is .Windows { return win_recv(fd, mut into)? }
+    Sys.read(fd, mut into)?
+}
+
+/// Take what has arrived, without waiting.
+priv fn page_recv_now(mut into: [u8]) -> i64 needs { Sys, std.os.Libc } fails { std.os.Errno } {
+    if !(std.os.target() is .Windows) { return Sys.recv(PAGE_FD, mut into, MSG_DONTWAIT)? }
+    win_blocking(PAGE_FD, false)
+    let got = try { win_recv(PAGE_FD, mut into)? }
+    win_blocking(PAGE_FD, true)
+    match got {
+        .Ok(n) => n
+        .Err(e) => fail e
+    }
+}
+
+priv fn fd_send(fd: i32, bytes: [u8], flags: i32) -> i64 needs { Sys, std.os.Libc } fails { std.os.Errno } {
+    if std.os.target() is .Windows { return win_send(fd, bytes)? }
+    Sys.send(fd, bytes, flags)?
+}
+
+priv fn fd_write(fd: i32, bytes: [u8]) -> i64 needs { Sys, std.os.Libc } fails { std.os.Errno } {
+    if std.os.target() is .Windows { return win_send(fd, bytes)? }
+    Sys.write(fd, bytes)?
+}
+
+priv fn fd_close(fd: i32) needs { Sys, std.os.Libc } {
+    if !(std.os.target() is .Windows) {
+        let _ = Sys.close(fd)
+        return
+    }
+    if fd >= 0 { std.os.close(std.os.from_raw(fd)) ?? () }
+}
+
+priv fn fd_shutdown(fd: i32) needs { Sys, std.os.Libc } {
+    if !(std.os.target() is .Windows) {
+        let _ = Sys.shutdown(fd, 2)
+        return
+    }
+    let s = std.os.from_raw(fd)
+    std.os.shutdown_write(s) ?? ()
+    let _ = std.os.into_raw(move s)
+}
+
+priv fn win_recv(fd: i32, mut into: [u8]) -> i64 needs { std.os.Libc } fails { std.os.Errno } {
+    let s = std.os.from_raw(fd)
+    let got = try { std.os.recv(s, mut into)? }
+    let _ = std.os.into_raw(move s)
+    match got {
+        .Ok(n) => n.to_i64()
+        .Err(e) => fail e
+    }
+}
+
+priv fn win_send(fd: i32, bytes: [u8]) -> i64 needs { std.os.Libc } fails { std.os.Errno } {
+    let s = std.os.from_raw(fd)
+    let put = try { std.os.send(s, bytes)? }
+    let _ = std.os.into_raw(move s)
+    match put {
+        .Ok(n) => n.to_i64()
+        .Err(e) => fail e
+    }
+}
+
+priv fn win_blocking(fd: i32, blocking: bool) needs { std.os.Libc } {
+    std.os.fcntl_nonblocking(fd, !blocking) ?? ()
+}
+
+priv fn child_kill(pid: i32) needs { std.sys.ProcSys, Sys } {
+    if std.os.target() is .Windows {
+        let _ = Sys.slide_kill(pid.to_u32())
+    } else {
+        let _ = std.sys.ProcSys.kill(pid, 9)
+    }
+}
+
+priv fn child_wait(pid: i32, mut status: std.sys.SpawnStatus, options: i32) -> i32 needs { std.sys.ProcSys } fails { std.os.Errno } {
+    if std.os.target() is .Windows { return pid }
+    std.sys.ProcSys.wait(pid, mut status, options)?
+}
+
+/// Start this program as a page process, however the platform connects one.
+priv fn spawn_own_page(argv: Vec<str>, env: Vec<str>) -> (i32, i32) needs { std.sys.Host, std.os.Libc, std.sys.ProcSys, Sys } fails { std.os.Errno } {
+    if std.os.target() is .Windows { return spawn_page_windows(argv, env)? }
+    spawn_page("", argv, env)?
+}
+
+/// Start a page process on Windows and take its connection. Returns its id and the socket.
+priv fn spawn_page_windows(argv: Vec<str>, env: Vec<str>) -> (i32, i32) needs { std.sys.Host, std.os.Libc, Sys } fails { std.os.Errno } {
+    let exe = std.sys.Process.self_path() ?? fail std.os.Errno { code: std.os.EIO }
+    let secret = hex_id()
+    if secret.len() < 32 { fail std.os.Errno { code: std.os.EIO } }
+    let addr = std.sys.SocketAddr.parse_ip("127.0.0.1", 0) ?? fail std.os.Errno { code: std.os.EINVAL }
+    let listener = std.sys.Net.listen(addr, std.sys.ListenOptions { backlog: 1 }) ?? fail std.os.Errno { code: std.os.EIO }
+    defer std.sys.Net.close_quiet(move listener)
+    std.sys.Net.set_nonblocking(listener, true) ?? fail std.os.Errno { code: std.os.EIO }
+    let port = std.sys.Net.local_port(listener) ?? fail std.os.Errno { code: std.os.EIO }
+
+    // A client that asks gets page processes that cannot touch the user's files. No fallback without.
+    let pid = if (std.sys.Env.var("BLOOD_BROWSER_SANDBOX") ?? "") == "1" {
+        start_sandboxed(argv, env, "$port:$secret")?
+    } else {
+        start_child(exe, argv, env, "$port:$secret")?
+    }
+    let until = std.perf.now_ns() + WIRE_WAIT_NS
+    let conn = loop {
+        match move (try std.sys.Net.accept_nonblocking(listener)) {
+            .Ok(c) => break move c
+            .Err(_) => {}
+        }
+        if std.perf.now_ns() >= until {
+            let _ = Sys.slide_kill(pid.to_u32())
+            fail std.os.Errno { code: std.os.EIO }
+        }
+        std.time.sleep(std.time.Duration { ns: 1_000_000 })
+    }
+    let fd = std.os.into_raw(move conn)
+    if !expect_secret(fd, secret, until) {
+        fd_close(fd)
+        let _ = Sys.slide_kill(pid.to_u32())
+        fail std.os.Errno { code: std.os.EIO }
+    }
+    (pid, fd)
+}
+
+/// The same program under a restricted, low-integrity token: see slide.c.
+priv fn start_sandboxed(argv: Vec<str>, env: Vec<str>, wire: str) -> i32 needs { Sys } fails { std.os.Errno } {
+    let args = ""
+    for i in 1..argv.len() { args.push(" \""); args.push(argv[i]); args.push("\"") }
+    let block = ""
+    for e in env { if !e.contains("\n") { block.push(e); block.push("\n") } }
+    block.push("$WIRE_ENV=$wire\n")
+    let pid = Sys.slide_spawn(args, block)
+    if pid < 0 { fail std.os.Errno { code: std.os.EIO } }
+    pid
+}
+
+priv fn start_child(exe: str, argv: Vec<str>, env: Vec<str>, wire: str) -> i32 needs { std.sys.Process } fails { std.os.Errno } {
+    let cmd = std.sys.command(exe)
+    for i in 1..argv.len() { std.sys.arg(mut cmd, argv[i]) }
+    let vars: Vec<str> = []
+    // Windows keeps per-drive directories in variables whose names start with `=`.
+    for e in env { if !e.starts_with("=") { vars.push(e.clone()) } }
+    vars.push("$WIRE_ENV=$wire")
+    cmd.env = .Some(move vars)
+    let options = std.sys.SpawnOptions { stdin: .Null, stdout: .Null, stderr: .Null, own_group: true, reset_sigpipe: false }
+    let child = std.sys.spawn_io(cmd, options) catch {
+        std.sys.IoError { .. } => fail std.os.Errno { code: std.os.EIO }
+    }
+    let pid = child.pid().to_i32()
+    match move child.detach() {
+        .Ok(_) => pid
+        .Err(e) => {
+            let std.sys.IoDetachError { child, .. } = move e
+            child.abort()
+            fail std.os.Errno { code: std.os.EIO }
+        }
+    }
+}
+
+/// The new process sends the secret it was given before anything else.
+priv fn expect_secret(fd: i32, secret: str, until: u64) -> bool needs { std.os.Libc, std.sys.Clock } {
+    let got = std.bytes.Bytes.zeroed(secret.len())
+    let at: u64 = 0
+    while at < secret.len() {
+        let n: i64 = try { win_recv(fd, mut got.slice_mut(at, secret.len()))? } catch {
+            std.os.Errno { code } => if code == std.os.EAGAIN { -2 } else { -1 }
+        }
+        if n > 0 { at += n.to_u64(); continue }
+        if n != -2 || std.perf.now_ns() >= until { return false }
+        std.time.sleep(std.time.Duration { ns: 1_000_000 })
+    }
+    (got.to_str() ?? "") == secret
+}
+
+/// In a Windows page process: connect to the front and hand it the secret.
+priv fn connect_wire() -> bool needs { Sys, std.sys.Host, std.os.Libc } {
+    let wire = std.sys.Env.var(WIRE_ENV) ?? return false
+    let parts = wire.split(":")
+    if parts.len() != 2 { return false }
+    let port = std.num.parse_u64(parts[0]) ?? return false
+    let conn = try { std.os.tcp_connect(LOOPBACK, port.to_u16(), .None)? } catch { std.os.Errno { .. } => return false }
+    if std.os.into_raw(move conn) != PAGE_FD { return false }
+    let secret = std.bytes.of_str(parts[1])
+    let at: u64 = 0
+    while at < secret.len() {
+        let n: i64 = try { win_send(PAGE_FD, secret.view_of()[at..])? } catch { std.os.Errno { .. } => return false }
+        if n <= 0 { return false }
+        at += n.to_u64()
+    }
+    true
+}

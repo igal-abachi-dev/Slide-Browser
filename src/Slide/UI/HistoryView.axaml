@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Slide.Browser.UI"
+             x:Class="Slide.Browser.UI.HistoryView"
+             IsVisible="False">
+  <Panel x:Name="Backdrop" Background="{DynamicResource WindowBrush}">
+    <DockPanel MaxWidth="760" Margin="24,16">
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+        <Button DockPanel.Dock="Right" Classes="flat" x:Name="CloseButton" AutomationProperties.Name="Close history"
+                ToolTip.Tip="Close (Esc)">
+          <Path Classes="icon" Data="{StaticResource CloseIcon}" />
+        </Button>
+        <Button DockPanel.Dock="Right" Classes="flat text" x:Name="Clear" Margin="0,0,8,0" Content="Clear all history" />
+        <TextBox Classes="search" x:Name="Query" PlaceholderText="Search history and bookmarks" Margin="0,0,8,0"
+                 AutomationProperties.Name="Search history" />
+      </DockPanel>
+      <Panel>
+        <TextBlock x:Name="Empty" Classes="muted" Text="Nothing here yet." HorizontalAlignment="Center" Margin="0,32" />
+        <ListBox x:Name="Entries" Background="Transparent" AutomationProperties.Name="History">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="ui:HistoryRow">
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Classes="flat delete" Tag="{Binding Url}"
+                        AutomationProperties.Name="Delete from history" ToolTip.Tip="Delete">
+                  <Path Classes="icon" Data="{StaticResource CloseIcon}" />
+                </Button>
+                <TextBlock DockPanel.Dock="Right" Classes="muted" Text="{Binding When}" Margin="12,0" VerticalAlignment="Center" />
+                <Path DockPanel.Dock="Right" Classes="star on" Data="{StaticResource StarIcon}" IsVisible="{Binding Bookmarked}" />
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="muted" Text="{Binding Url}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </DockPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Panel>
+    </DockPanel>
+  </Panel>
+</UserControl>

@@ -1,0 +1,21 @@
+<!-- What a page asks: alert, confirm, prompt, or whether to leave. It covers its own page only. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Slide.Browser.UI.PageQuestion"
+             IsVisible="False">
+  <Border Background="#66000000">
+    <Border Classes="card" VerticalAlignment="Top" Margin="16,24">
+      <StackPanel Margin="20,16" Spacing="12" MinWidth="280">
+        <TextBlock x:Name="Who" Classes="muted" TextTrimming="CharacterEllipsis" />
+        <ScrollViewer MaxHeight="220">
+          <TextBlock x:Name="Message" TextWrapping="Wrap" />
+        </ScrollViewer>
+        <TextBox x:Name="Reply" AutomationProperties.Name="Answer" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+          <Button Classes="flat wide" x:Name="No" />
+          <Button Classes="flat wide" x:Name="Yes" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Border>
+</UserControl>

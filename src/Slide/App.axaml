@@ -1,0 +1,18 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Slide.Browser.App">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://slide/UI/Palette.axaml" />
+        <ResourceInclude Source="avares://slide/UI/Icons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <SimpleTheme />
+    <StyleInclude Source="avares://slide/UI/Theme.axaml" />
+    <StyleInclude Source="avares://slide/UI/Theme.Controls.axaml" />
+    <StyleInclude Source="avares://slide/UI/Motion.axaml" />
+  </Application.Styles>
+</Application>

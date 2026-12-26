@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="using:System"
+             x:Class="Slide.Browser.UI.SourceView"
+             IsVisible="False">
+  <Panel Background="{DynamicResource WindowBrush}">
+    <DockPanel Margin="16,12">
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+        <Button DockPanel.Dock="Right" Classes="flat" x:Name="CloseButton" AutomationProperties.Name="Close source"
+                ToolTip.Tip="Close (Esc)">
+          <Path Classes="icon" Data="{StaticResource CloseIcon}" />
+        </Button>
+        <Button DockPanel.Dock="Right" Classes="flat text" x:Name="CopyAll" Margin="0,0,8,0" Content="Copy all" />
+        <TextBlock DockPanel.Dock="Right" x:Name="Count" Classes="muted" Margin="0,0,12,0" VerticalAlignment="Center" />
+        <TextBox Classes="search" x:Name="Query" PlaceholderText="Search the source (Enter for the next)" Margin="0,0,8,0"
+                 AutomationProperties.Name="Search source" />
+      </DockPanel>
+      <ListBox x:Name="Lines" Classes="source" AutomationProperties.Name="Page source"
+               ScrollViewer.HorizontalScrollBarVisibility="Auto">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="sys:String">
+            <TextBlock Text="{Binding}" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12" />
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+  </Panel>
+</UserControl>

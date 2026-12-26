@@ -1,0 +1,19 @@
+<!-- What the address bar's site button shows: the connection, what the site has stored, and zoom. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Slide.Browser.UI.SiteInfo">
+  <StackPanel Width="280" Spacing="8" Margin="4">
+    <TextBlock x:Name="Host" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+    <TextBlock x:Name="Connection" Classes="muted" TextWrapping="Wrap" />
+    <CheckBox x:Name="Blocking" Content="Block ads and trackers here" />
+    <TextBlock x:Name="Cookies" />
+    <Button Classes="flat text" x:Name="Forget" Content="Clear this site's data" HorizontalAlignment="Left"
+            ToolTip.Tip="Removes its cookies and stored data, which logs you out of it" />
+    <StackPanel Orientation="Horizontal" Spacing="4">
+      <TextBlock Text="Zoom" VerticalAlignment="Center" Margin="0,0,8,0" />
+      <Button Classes="flat text" x:Name="Less" Content="−" AutomationProperties.Name="Zoom out" />
+      <TextBlock x:Name="Level" VerticalAlignment="Center" MinWidth="44" TextAlignment="Center" />
+      <Button Classes="flat text" x:Name="More" Content="+" AutomationProperties.Name="Zoom in" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

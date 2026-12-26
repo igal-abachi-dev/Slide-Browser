@@ -1,0 +1,23 @@
+<!-- Stroke icons on a 12x12 grid, all drawn 1.5 wide. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StreamGeometry x:Key="BackIcon">M6,1.5 L1.5,6 L6,10.5 M1.5,6 L11,6</StreamGeometry>
+  <StreamGeometry x:Key="ForwardIcon">M6,1.5 L10.5,6 L6,10.5 M10.5,6 L1,6</StreamGeometry>
+  <StreamGeometry x:Key="ReloadIcon">M10.5,6 A4.5,4.5 0 1 1 9,2.6 M9.5,0.8 L9.3,2.9 L7.2,2.8</StreamGeometry>
+  <StreamGeometry x:Key="CloseIcon">M2,2 L10,10 M10,2 L2,10</StreamGeometry>
+  <StreamGeometry x:Key="PlusIcon">M6,1.5 L6,10.5 M1.5,6 L10.5,6</StreamGeometry>
+  <StreamGeometry x:Key="MenuIcon">M1.5,2.5 L10.5,2.5 M1.5,6 L10.5,6 M1.5,9.5 L10.5,9.5</StreamGeometry>
+  <StreamGeometry x:Key="MinimizeIcon">M1.5,6 L10.5,6</StreamGeometry>
+  <StreamGeometry x:Key="MaximizeIcon">M2,2 L10,2 L10,10 L2,10 Z</StreamGeometry>
+  <StreamGeometry x:Key="RestoreIcon">M1.5,3.5 L8.5,3.5 L8.5,10.5 L1.5,10.5 Z M3.5,3.5 L3.5,1.5 L10.5,1.5 L10.5,8.5 L8.5,8.5</StreamGeometry>
+
+  <StreamGeometry x:Key="SiteIcon">M6,1 A5,5 0 1 1 5.99,1 M6,5.3 L6,8.8 M6,3.2 L6,3.4</StreamGeometry>
+  <StreamGeometry x:Key="StarIcon">M6,1 L7.5,4.2 L11,4.6 L8.4,7 L9.1,10.5 L6,8.7 L2.9,10.5 L3.6,7 L1,4.6 L4.5,4.2 Z</StreamGeometry>
+
+  <StreamGeometry x:Key="SearchIcon">M5,1.5 A3.5,3.5 0 1 1 4.99,1.5 M7.6,7.6 L10.5,10.5</StreamGeometry>
+
+  <!-- The drop that marks the live slide, and a slide with a crack in it. -->
+  <StreamGeometry x:Key="DropIcon">M4,0 C5.5,2.4 7.5,4.4 7.5,6.5 A3.5,3.5 0 1 1 0.5,6.5 C0.5,4.4 2.5,2.4 4,0 Z</StreamGeometry>
+  <StreamGeometry x:Key="CrackedSlideIcon">M4,1 L44,1 A3,3 0 0 1 47,4 L47,28 A3,3 0 0 1 44,31 L4,31 A3,3 0 0 1 1,28 L1,4 A3,3 0 0 1 4,1 Z M27,1 L21,11 L27,16 L19,31 M21,11 L13,13</StreamGeometry>
+  <StreamGeometry x:Key="DownloadIcon">M6,1.5 L6,8 M3.2,5.2 L6,8 L8.8,5.2 M2,10.5 L10,10.5</StreamGeometry>
+</ResourceDictionary>

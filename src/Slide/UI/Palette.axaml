@@ -1,0 +1,42 @@
+<!-- Colors from plan.md section 6. Crimson means "live" and nothing else; warnings are amber. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="WindowBrush" Color="#14171D" />
+      <SolidColorBrush x:Key="SurfaceBrush" Color="#2B323E" />
+      <SolidColorBrush x:Key="TextBrush" Color="#E8ECF1" />
+      <SolidColorBrush x:Key="MutedBrush" Color="#98A2B0" />
+      <SolidColorBrush x:Key="EdgeBrush" Color="#24FFFFFF" />
+      <SolidColorBrush x:Key="FaintEdgeBrush" Color="#12FFFFFF" />
+      <SolidColorBrush x:Key="HoverBrush" Color="#14FFFFFF" />
+      <SolidColorBrush x:Key="LiveBrush" Color="#F01E3C" />
+      <SolidColorBrush x:Key="LiveWashBrush" Color="#1FF01E3C" />
+      <SolidColorBrush x:Key="WarnBrush" Color="#E3A73F" />
+      <SolidColorBrush x:Key="WarnFillBrush" Color="#33291A" />
+      <!-- A glass rim lit from above. -->
+      <LinearGradientBrush x:Key="GlassRimBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0" Color="#38FFFFFF" />
+        <GradientStop Offset="1" Color="#0FFFFFFF" />
+      </LinearGradientBrush>
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="WindowBrush" Color="#F3F5F7" />
+      <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="TextBrush" Color="#14171D" />
+      <SolidColorBrush x:Key="MutedBrush" Color="#5A6472" />
+      <SolidColorBrush x:Key="EdgeBrush" Color="#1A000000" />
+      <SolidColorBrush x:Key="FaintEdgeBrush" Color="#0F000000" />
+      <SolidColorBrush x:Key="HoverBrush" Color="#0F000000" />
+      <SolidColorBrush x:Key="LiveBrush" Color="#B80D25" />
+      <SolidColorBrush x:Key="LiveWashBrush" Color="#1FB80D25" />
+      <SolidColorBrush x:Key="WarnBrush" Color="#805300" />
+      <SolidColorBrush x:Key="WarnFillBrush" Color="#FBF0D9" />
+      <!-- On a light ground the lit top edge is the faint one and the foot casts the line. -->
+      <LinearGradientBrush x:Key="GlassRimBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0" Color="#14000000" />
+        <GradientStop Offset="1" Color="#2E000000" />
+      </LinearGradientBrush>
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

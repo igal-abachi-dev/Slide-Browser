@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Slide.Browser.UI.SettingsView"
+             IsVisible="False">
+  <Panel Background="{DynamicResource WindowBrush}">
+    <DockPanel MaxWidth="560" Margin="24,16">
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+        <Button DockPanel.Dock="Right" Classes="flat" x:Name="CloseButton" AutomationProperties.Name="Close settings"
+                ToolTip.Tip="Close (Esc)">
+          <Path Classes="icon" Data="{StaticResource CloseIcon}" />
+        </Button>
+        <TextBlock Text="Settings" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+      </DockPanel>
+      <ScrollViewer>
+        <StackPanel Spacing="6">
+          <TextBlock Text="Theme" />
+          <ComboBox x:Name="ThemeBox" MinWidth="220" AutomationProperties.Name="Theme" />
+
+          <TextBlock Text="Search engine" Margin="0,14,0,0" />
+          <ComboBox x:Name="EngineBox" MinWidth="220" AutomationProperties.Name="Search engine" />
+          <CheckBox x:Name="Suggest" Content="Suggest searches as you type" />
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="Sends the words you type to your search engine. Addresses are never sent." />
+
+          <TextBlock Text="Downloads" Margin="0,14,0,0" />
+          <TextBlock x:Name="Folder" Classes="muted" TextTrimming="CharacterEllipsis" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="flat text" x:Name="Change" Content="Change folder…" />
+            <Button Classes="flat text" x:Name="UseDefault" Content="Use the system's folder" />
+          </StackPanel>
+
+          <TextBlock Text="Memory" Margin="0,14,0,0" />
+          <CheckBox x:Name="Suspend" Content="Suspend tabs left unused" />
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="They load again when opened. A tab you typed into is never suspended." />
+
+          <TextBlock Text="Privacy" Margin="0,14,0,0" />
+          <CheckBox x:Name="Ads" Content="Block ads and trackers" />
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="Does not fetch from well-known ad and tracking servers. If a page misbehaves, turn it off for that site with the button beside the address." />
+          <CheckBox x:Name="Cookies" Content="Block third-party cookies" />
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="Stops sites following you across the web. Some sign-ins through another site need it off. Takes effect when Slide next starts." />
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="Slide always tries HTTPS first, removes tracking parameters from links, and asks sites not to sell or share your data." />
+          <CheckBox x:Name="Remember" Content="Remember history and open slides" />
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="Turning this off deletes the stored history, slides and download list. Bookmarks stay." />
+          <CheckBox x:Name="Logins" Content="Keep me logged in" />
+          <TextBlock x:Name="LoginsNote" Classes="muted" TextWrapping="Wrap"
+                     Text="Stores the sites' cookies, encrypted for your Windows account. Other programs running as you could still read them. Turning this off deletes them." />
+        </StackPanel>
+      </ScrollViewer>
+    </DockPanel>
+  </Panel>
+</UserControl>

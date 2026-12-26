@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Slide.Browser.UI.FindBar"
+             IsVisible="False" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,20,0">
+  <Border Classes="popup">
+    <StackPanel Orientation="Horizontal" Spacing="2">
+      <TextBox Classes="search" x:Name="Query" Width="220" PlaceholderText="Find in page"
+               AutomationProperties.Name="Find in page" />
+      <TextBlock x:Name="Count" Classes="muted" MinWidth="64" TextAlignment="Center" VerticalAlignment="Center" />
+      <Button Classes="flat" x:Name="Previous" AutomationProperties.Name="Previous match" ToolTip.Tip="Previous (Shift+Enter)">
+        <Path Classes="icon" Data="M2,7.5 L6,3.5 L10,7.5" />
+      </Button>
+      <Button Classes="flat" x:Name="Next" AutomationProperties.Name="Next match" ToolTip.Tip="Next (Enter)">
+        <Path Classes="icon" Data="M2,4.5 L6,8.5 L10,4.5" />
+      </Button>
+      <Button Classes="flat" x:Name="CloseButton" AutomationProperties.Name="Close find" ToolTip.Tip="Close (Esc)">
+        <Path Classes="icon" Data="{StaticResource CloseIcon}" />
+      </Button>
+    </StackPanel>
+  </Border>
+</UserControl>

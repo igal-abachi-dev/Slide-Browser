@@ -1,0 +1,46 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Slide.Browser.UI"
+             x:Class="Slide.Browser.UI.TabStrip">
+  <DockPanel>
+    <ui:CaptionButtons DockPanel.Dock="Right" x:Name="Caption" VerticalAlignment="Top" />
+    <!-- Empty space in the strip drags the window. -->
+    <Panel x:Name="DragArea" Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="6,0,0,0">
+        <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+        <ItemsControl x:Name="Items">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="ui:TabView">
+              <Border Classes="tab" MaxWidth="{Binding Width}" ToolTip.Tip="{Binding Hint}" Classes.active="{Binding IsActive}" Classes.loading="{Binding IsLoading}"
+                      Classes.cracked="{Binding IsCracked}" Classes.suspended="{Binding IsSuspended}" Classes.leaving="{Binding IsLeaving}"
+                      Classes.heavy="{Binding IsHeavy}" Classes.veryheavy="{Binding IsVeryHeavy}"
+                      WindowDecorationProperties.ElementRole="User">
+                <Panel>
+                <DockPanel>
+                  <Path DockPanel.Dock="Left" Classes="drop" Data="{StaticResource DropIcon}" Width="8" Height="10"
+                        Margin="0,0,8,0" VerticalAlignment="Center" />
+                  <Button DockPanel.Dock="Right" Classes="flat close-tab" AutomationProperties.Name="Close tab">
+                    <Path Classes="icon" Data="{StaticResource CloseIcon}" />
+                  </Button>
+                  <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </DockPanel>
+                  <Border Classes="weight" />
+                </Panel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        </ScrollViewer>
+        <Button Classes="flat" x:Name="Add" Margin="4,0" VerticalAlignment="Center" AutomationProperties.Name="New tab" ToolTip.Tip="New tab (Ctrl+T)"
+                WindowDecorationProperties.ElementRole="User">
+          <Path Classes="icon" Data="{StaticResource PlusIcon}" />
+        </Button>
+      </StackPanel>
+    </Panel>
+  </DockPanel>
+</UserControl>

@@ -1,0 +1,141 @@
+namespace paint
+
+// Added by Slide Browser: the text cursor, the selection inside fields, and keeping the cursor of a
+// long value in view.
+
+/// Where the cursor and selection of the focused node are, in bytes of the text it shows.
+@derive(Copy)
+pub struct Caret { pub node: u32, pub from: u64, pub to: u64, pub at: u64 }
+
+priv fn field_caret(images: Images, node: u32) -> Option<Caret> {
+    if images.caret is .Some(c) && c.node == node { .Some(c) } else { .None }
+}
+
+priv fn field_row_height(mut db: fonts.FontDb, ts: css.TextStyle) -> f32 {
+    let m = primary_metrics(mut db,ts)
+    let normal = m.ascent.round() + m.descent.round() + m.line_gap.round()
+    max2(1.0, match ts.line_height {
+        .Normal => normal, .Px(v) => v, .Number(v) => v*ts.size
+    })
+}
+
+/// The rows of a field as byte ranges: the same breaks as `draw_editor` makes.
+priv fn field_rows(mut db: fonts.FontDb, ts: css.TextStyle, text: str, width: f32, editor: bool, wrap: bool) -> Vec<(u64,u64)> {
+    if !editor { return [(0u64, text.len())] }
+    let out: Vec<(u64,u64)> = []
+    let off: u64 = 0
+    for line in text.lines() {
+        let run = shape_line(mut db,ts,line)
+        let ends: Vec<u64> = if wrap { editor_rows(line, run, width) } else { [line.len()] }
+        let start: u64 = 0
+        for end in ends {
+            out.push((off + start, off + end))
+            start = end
+        }
+        off += line.len() + 1
+    }
+    if text.len() == 0 || text.byte(text.len() - 1) == '\n' { out.push((text.len(), text.len())) }
+    out
+}
+
+priv fn field_row_of(rows: Vec<(u64,u64)>, at: u64) -> u64 {
+    let found: u64 = 0
+    for i in 0..rows.len() { if rows[i].0 <= at { found = i } }
+    found
+}
+
+/// How far from the left of `line`, as drawn, a cursor before byte `at` stands, and the line's width.
+priv fn field_x(mut db: fonts.FontDb, ts: css.TextStyle, line: str, at: u64) -> (f32,f32) {
+    let rtl = ts.direction is .Rtl
+    let shown = layout.label_case(ts, line)
+    let upto = layout.label_case(ts, line[..std.num.min(at, line.len())]).len()
+    let spans = db.label_spans(fonts.Query { families:ts.families.clone(),weight:ts.weight,
+        stretch:ts.stretch,slant:ts.slant },ts.lang,shown,rtl)
+    let opts = fonts.ShapeOptions { size:ts.size,rtl,letter_spacing:ts.letter_spacing,
+        word_spacing:ts.word_spacing,lang:ts.lang.clone() }
+    let width: f32 = 0.0
+    let x: f32 = 0.0
+    let found = false
+    for span in spans {
+        opts.rtl = span.rtl
+        let run = db.shape(shown[span.start..span.end],span.face,opts)
+        if upto > span.start && upto <= span.end || upto == 0 && span.start == 0 {
+            let before: f32 = 0.0
+            for g in run.glyphs { if g.cluster.to_u64() + span.start < upto { before += g.advance } }
+            // Right-to-left text runs from the right of its part of the line.
+            x = if span.rtl { width + run.width - before } else { width + before }
+            found = true
+        }
+        width += run.width
+    }
+    if !found && rtl { x = width }
+    (x, width)
+}
+
+priv fn field_origin(ts: css.TextStyle, area: base.Rect, width: f32) -> f32 {
+    if ts.align is .Center { area.x+(area.w-width)/2.0 }
+    else if ts.direction is .Rtl || ts.align is .Right { area.right()-width } else { area.x }
+}
+
+/// The area to draw in so that the cursor shows: the engine's fields do not scroll by themselves.
+priv fn field_scrolled(mut db: fonts.FontDb, ts: css.TextStyle, text: str, area: base.Rect, editor: bool, wrap: bool, c: Caret) -> base.Rect {
+    let r = area
+    let rows = field_rows(mut db,ts,text,area.w,editor,wrap)
+    let row = field_row_of(rows, c.at)
+    if editor {
+        let below = (row + 1).to_f32() * field_row_height(mut db,ts) - area.h
+        if below > 0.0 {
+            r.y -= below
+            r.h += below
+        }
+    }
+    if editor && wrap || ts.align is .Center || rows.len() == 0 { return r }
+    let start = rows[row].0
+    let at = field_x(mut db,ts,text[start..rows[row].1], if c.at > start { c.at - start } else { 0 })
+    let x = field_origin(ts,area,at.1) + at.0
+    let edge = area.right() - 1.5
+    if x > edge {
+        r.x -= x - edge
+        r.w += x - edge
+    } else if x < area.x { r.w += area.x - x }
+    r
+}
+
+/// The selection and the cursor, over the field's text.
+priv fn field_marks(mut p: Painter, mut db: fonts.FontDb, ts: css.TextStyle, text: str, area: base.Rect, editor: bool, wrap: bool, c: Caret) {
+    let m = primary_metrics(mut db,ts)
+    let tall = m.ascent.round() + m.descent.round()
+    let height = field_row_height(mut db,ts)
+    let rows = field_rows(mut db,ts,text,area.w,editor,wrap)
+    let caret_row = field_row_of(rows, c.at)
+    for i in 0..rows.len() {
+        let start = rows[i].0
+        let end = rows[i].1
+        let top = if editor { area.y + i.to_f32()*height + (height-tall)*0.5 }
+            else { area.y+(area.h+m.ascent.round()-m.descent.round())/2.0 - m.ascent.round() }
+        let line = base.own(text[start..end])
+        let from = std.num.max(c.from, start)
+        let to = std.num.min(c.to, end)
+        if to > from {
+            let a = field_x(mut db,ts,line,from - start)
+            let b = field_x(mut db,ts,line,to - start)
+            let left = field_origin(ts,area,a.1) + min2(a.0,b.0)
+            p.c.fill_rect(rect(left, top, max2(a.0,b.0) - min2(a.0,b.0), tall), with_alpha(rgb(51,103,209),0.35))
+        }
+        if i == caret_row {
+            let at = field_x(mut db,ts,line, if c.at > start { c.at - start } else { 0 })
+            p.c.fill_rect(rect(field_origin(ts,area,at.1) + at.0, top, 1.2, tall), ts.fill ?? ts.color)
+        }
+    }
+}
+
+/// The cursor in editable text, within one fragment of it.
+priv fn editing_caret(mut p: Painter, fr: layout.Frag, box: layout.LBox, run: fonts.Run, at: u64, x: f32, top: f32, height: f32, color: base.Color) {
+    let start = if fr.text_from >= box.text_from { fr.text_from - box.text_from } else { 0 }
+    let n = if fr.text_to >= fr.text_from { fr.text_to - fr.text_from } else { 0 }
+    if at < start.to_u64() || at > start.to_u64() + n.to_u64() { return }
+    let before: f32 = 0.0
+    for g in run.glyphs { if g.cluster.to_u64() + start.to_u64() < at { before += g.advance } }
+    let left = if run.rtl { x + fr.w - before } else { x + before }
+    p.c.fill_rect(rect(left, top, 1.2, height), color)
+}

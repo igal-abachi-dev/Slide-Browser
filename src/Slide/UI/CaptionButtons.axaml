@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Slide.Browser.UI.CaptionButtons">
+  <!-- The roles let Windows treat these as real caption buttons (snap layouts).
+       Click handlers serve platforms that don't do that themselves. -->
+  <StackPanel Orientation="Horizontal">
+    <Button Classes="flat caption" x:Name="Minimize" AutomationProperties.Name="Minimize"
+            WindowDecorationProperties.ElementRole="MinimizeButton">
+      <Path Classes="icon" Data="{StaticResource MinimizeIcon}" />
+    </Button>
+    <Button Classes="flat caption" x:Name="Maximize" AutomationProperties.Name="Maximize"
+            WindowDecorationProperties.ElementRole="MaximizeButton">
+      <Path Classes="icon" x:Name="MaximizeGlyph" Data="{StaticResource MaximizeIcon}" />
+    </Button>
+    <Button Classes="flat caption close" x:Name="Close" AutomationProperties.Name="Close"
+            WindowDecorationProperties.ElementRole="CloseButton">
+      <Path Classes="icon" Data="{StaticResource CloseIcon}" />
+    </Button>
+  </StackPanel>
+</UserControl>

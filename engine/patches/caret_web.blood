@@ -1,0 +1,78 @@
+namespace web
+
+// Added by Slide Browser. The engine draws no text cursor, and its live stream does not notice a
+// cursor or highlight that moved. This tells painting where they are.
+
+/// The focused field's cursor and selection, in bytes of the text painting shows for it, or the
+/// cursor in editable text. Nothing on paper.
+priv fn slide_caret(h: Host) -> Option<paint.Caret> {
+    if h.o.print { return .None }
+    let n = h.html_api.focused.get(h.at) ?? base.NO_NODE
+    if n.is_none() || n.ix >= h.doc.nodes.len() { return .None }
+    let area = h.doc.is_element(n, base.atom.TEXTAREA)
+    let typed = area || h.doc.is_element(n, base.atom.INPUT) && input_type(h.doc, n) is "text" | "search" | "tel" | "url" | "email" | "password" | "number"
+    if !typed { return slide_editing_caret(h, n) }
+    let from: u32 = 0
+    let to: u32 = 0
+    let back = false
+    let dirty = false
+    let value: str = ""
+    if h.html_api.fields.lookup(html_key(h, n)) is .Some(ix) {
+        from = h.html_api.data[ix].start
+        to = h.html_api.data[ix].end
+        back = h.html_api.data[ix].direction == "backward"
+        dirty = h.html_api.data[ix].dirty
+        if dirty { value = base.own(h.html_api.data[ix].value) }
+    }
+    if !dirty {
+        if area { value = h.doc.text_content(n) }
+        else if h.doc.attr(n, base.atom.VALUE) is .Some(v) { value = base.own(v) }
+    }
+    let hidden = !area && input_type(h.doc, n) is "password"
+    let a = slide_byte(value, from, hidden)
+    let z = slide_byte(value, std.num.max(from, to), hidden)
+    .Some(paint.Caret { node: n.ix, from: a, to: z, at: if back { a } else { z } })
+}
+
+/// A UTF-16 position as a byte of what is shown: a hidden password shows one bullet of three bytes
+/// for each character.
+priv fn slide_byte(value: str, at: u32, hidden: bool) -> u64 {
+    let b = unit_to_byte(value, at)
+    if !hidden { return b }
+    let shown: u64 = 0
+    for _ in value[..b].chars() { shown += 3 }
+    shown
+}
+
+/// Where typing goes in editable text. A highlight there is painted as any other.
+priv fn slide_editing_caret(h: Host, n: base.NodeId) -> Option<paint.Caret> {
+    if editable_region(h.doc, n).is_none() { return .None }
+    let handle = h.dom.selection.range
+    let selected = h.view.selected_range
+    if handle.is_some() && handle.ix < h.slots.abstract_range.at.len() { selected = .Some(h.slots.abstract_range.at[handle.ix]) }
+    let .Some(r) = selected else { return .None }
+    if r.start != r.end || r.start.node.ix >= h.doc.nodes.len() { return .None }
+    let x = h.doc.at(r.start.node)
+    if !(x.kind is .Text | .CData) { return .None }
+    let at = unit_to_byte(x.text, r.start.at)
+    .Some(paint.Caret { node: r.start.node.ix, from: at, to: at, at })
+}
+
+/// What moves a cursor or a highlight without changing the document.
+pub fn Host.slide_marks(h: Host, mut into: std.bytes.Bytes) {
+    let n = h.html_api.focused.get(h.at) ?? base.NO_NODE
+    into.push_u32_le(n.ix)
+    if n.is_some() && h.html_api.fields.lookup(html_key(h, n)) is .Some(ix) {
+        into.push_u32_le(h.html_api.data[ix].start)
+        into.push_u32_le(h.html_api.data[ix].end)
+    }
+    if h.view.selected_range is .Some(r) {
+        into.push_u32_le(r.start.node.ix)
+        into.push_u32_le(r.start.at)
+        into.push_u32_le(r.end.node.ix)
+        into.push_u32_le(r.end.at)
+    }
+}
+
+/// Copies each document's selection to where painting finds it, as a screenshot does.
+pub fn Page.slide_snapshot(mut p: Page) { snapshot_ranges(mut p) }
